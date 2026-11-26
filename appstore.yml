@@ -1,0 +1,47 @@
+package: cloud.lazycat.aipod.glm-53-exlr8-k4-tp4
+primary_language: zh
+kind_ids: ''
+is_original: false
+locales:
+  zh:
+    id: 0
+    name: GLM 5.3 TP4
+    brief: 四台懒猫 AI 算力舱（4 × AGX Thor T5000）光口 TMR 零拷贝 TP=4 分布式推理，GLM-5.3 744B MoE EXLR8 K4/K3 纯净精度，最高 442K 上下文
+    description: |
+      GLM 5.3 TP4 面向四台懒猫 AI 算力舱（4 × NVIDIA Jetson AGX Thor T5000）深度优化，基于统一 TMR 零拷贝光口驱动与 4×25GbE 双射全互联光网，并结合 T5000 sm_110a 第五代 tcgen05 张量核与 32MB L2 预取优化，提供 GLM-5.3 744B MoE EXLR8 bit387（K4/K3，无损路由 MOE_UNION_CAP=0）+ INT4 KV + DFlash2/MTP 投机解码高速分布式推理：
+      - 完整保留 442,354 Token 超长上下文与 8 路并发服务能力
+      - 深度集成 AI Pod 模型广场一键部署、OpenAI 兼容 API、Pi Agent 配置与 /metrics Token 统计
+    keywords: GLM-5.3,EXLR8,AI Pod,AGX Thor,T5000,TP4,TMR,大模型
+    source: https://github.com/manateelazycat/lzc-aipod-glm-53-tp4
+    source_author: AI Pod
+    support_pc: true
+    support_mobile: true
+    pc_screenshots:
+      - screens/pc-1.png
+      - screens/pc-2.png
+      - screens/pc-3.png
+    mobile_screenshots:
+      - screens/mobile-1.png
+      - screens/mobile-2.png
+      - screens/mobile-3.png
+  en:
+    id: 0
+    name: GLM 5.3 TP4
+    brief: Quad NVIDIA AGX Thor T5000 optical TMR zero-copy TP=4 distributed inference for GLM-5.3 744B MoE EXLR8 K4/K3 with 442K context
+    description: |
+      GLM 5.3 TP4 is engineered for four LazyCat AI Pods (4 × NVIDIA Jetson AGX Thor T5000) over 4×25GbE optical switching with TMR zero-copy RDMA and sm_110a tcgen05 Tensor Core acceleration, delivering pure-quality GLM-5.3 744B MoE EXLR8 bit387 (K4/K3, MOE_UNION_CAP=0) + INT4 KV + DFlash2/MTP speculative decoding:
+      - Full 442,354-token context length with up to 8 concurrent sessions
+      - Seamless AI Pod Model Square deployment, OpenAI-compatible API, Pi Agent config, and /metrics token statistics
+    keywords: GLM-5.3,EXLR8,AI Pod,AGX Thor,T5000,TP4,TMR,LLM
+    source: https://github.com/manateelazycat/lzc-aipod-glm-53-tp4
+    source_author: AI Pod
+    support_pc: true
+    support_mobile: true
+    pc_screenshots:
+      - screens/pc-1.png
+      - screens/pc-2.png
+      - screens/pc-3.png
+    mobile_screenshots:
+      - screens/mobile-1.png
+      - screens/mobile-2.png
+      - screens/mobile-3.png

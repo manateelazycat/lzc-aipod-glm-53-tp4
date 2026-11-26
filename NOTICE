@@ -1,0 +1,22 @@
+GLM 5.3 EXLR8 K4 TP4 for NVIDIA Jetson AGX Thor (T5000, sm_110a)
+Copyright (c) 2026 LazyCat AI Pod
+
+This distribution integrates and adapts the following upstream open-source works:
+
+1. kindlingai/glm-5.3-exlr8-k4-4x-spark & kindlingai/gr8 (v1.1.1)
+   Source: https://github.com/kindlingai/glm-5.3-exlr8-k4-4x-spark
+           https://github.com/kindlingai/gr8
+   License: MIT / Apache-2.0 (see upstream LICENSE files)
+
+2. GLM-5.3 EXLR8 Quantized Weights (kindlingai/glm-5.3-exlr8-k2-k3-k4, bit387 profile)
+   Source: https://huggingface.co/kindlingai/glm-5.3-exlr8-k2-k3-k4
+   Base Model: Zhipu AI / zai-org GLM-5.3 (MIT License)
+
+3. GLM-5.3-DFlash2 Speculative Drafter (kindlingai/GLM-5.3-DFlash2)
+   Source: https://huggingface.co/kindlingai/GLM-5.3-DFlash2
+   Shipped unmodified; converted per rank at container startup by g6load dflash2.
+
+4. XGrammar (Apache-2.0) — grammar-constrained structured output engine.
+
+5. LazyCat TMR Zero-Copy RDMA Driver (/dev/mgbe_zc, /opt/tmr/libtmr.so)
+   Mounted read-only from the host Jetson AGX Thor environment at runtime.

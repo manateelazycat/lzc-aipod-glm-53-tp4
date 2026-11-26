@@ -1,0 +1,13 @@
+{
+  "lpk": "/home/andy/lzc-aipod-glm-53-tp4/dist/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.1.lpk",
+  "size": 270848,
+  "sha256": "1eb562b3005c831c71f8e3b791020d93dde7b1e07e5bb31f71246fad9c0ae5a7",
+  "huggingface": {
+    "revision": "5405926a4d0b4d116ca5cc91710a38bd0494ee11",
+    "url": "https://huggingface.co/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/5405926a4d0b4d116ca5cc91710a38bd0494ee11/lpk/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.1.lpk"
+  },
+  "modelscope": {
+    "revision": "578972b8934448b3796d2392c95aa7cbd2baf380",
+    "url": "https://modelscope.cn/models/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/578972b8934448b3796d2392c95aa7cbd2baf380/lpk/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.1.lpk"
+  }
+}
