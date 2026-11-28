@@ -1,0 +1,3 @@
+0.1.2
+- Guard 4-node MGBE optical ports as NetworkManager-unmanaged, preserve hardware MAC addresses, and disable DHCP in persisted Netplan rules.
+- Add an asynchronous unified-memory reclamation wait window across stop/restart transitions to prevent false low-memory rejections.

@@ -109,6 +109,40 @@ func (s *Server) checkAdmission(w http.ResponseWriter, r *http.Request, devices 
 				unknownDisk = append(unknownDisk, device.SerialNumber)
 			}
 		}
+		if resources.MemoryAvailableBytes < dsvMinimumMemoryBytes && len(ids) == 0 {
+			if request.localRestart {
+				deadline := time.Now().Add(20 * time.Second)
+				for resources.MemoryAvailableBytes < dsvMinimumMemoryBytes && time.Now().Before(deadline) {
+					select {
+					case <-r.Context().Done():
+						deadline = time.Time{}
+					case <-time.After(250 * time.Millisecond):
+						if updated, uerr := s.fetchDeviceResources(r.Context(), device.SerialNumber, uid); uerr == nil {
+							resources = updated
+						}
+					}
+				}
+			} else {
+				select {
+				case <-r.Context().Done():
+				case <-time.After(250 * time.Millisecond):
+					if nextRes, nerr := s.fetchDeviceResources(r.Context(), device.SerialNumber, uid); nerr == nil && nextRes.MemoryAvailableBytes > resources.MemoryAvailableBytes {
+						resources = nextRes
+						deadline := time.Now().Add(20 * time.Second)
+						for resources.MemoryAvailableBytes < dsvMinimumMemoryBytes && time.Now().Before(deadline) {
+							select {
+							case <-r.Context().Done():
+								deadline = time.Time{}
+							case <-time.After(500 * time.Millisecond):
+								if updated, uerr := s.fetchDeviceResources(r.Context(), device.SerialNumber, uid); uerr == nil {
+									resources = updated
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 		if resources.MemoryAvailableBytes < dsvMinimumMemoryBytes {
 			if !insufficient || resources.MemoryAvailableBytes < availableMemory {
 				availableMemory = resources.MemoryAvailableBytes

@@ -432,7 +432,22 @@ func waitOpticalDiscovery(ctx context.Context, devices []Device,
 				return snapshots, plans, err
 			}
 			var err error
-			snapshots[rank], err = action(rank, map[string]any{"action": "snapshot"})
+			req := map[string]any{"action": "snapshot"}
+			var peerMACs []string
+			for other := range snapshots {
+				if other == rank {
+					continue
+				}
+				for _, link := range snapshots[other].Interfaces {
+					if opticalName(link.Name) && link.MAC != "" {
+						peerMACs = append(peerMACs, link.MAC)
+					}
+				}
+			}
+			if len(peerMACs) > 0 {
+				req["peerMacs"] = peerMACs
+			}
+			snapshots[rank], err = action(rank, req)
 			if err != nil {
 				return snapshots, plans, err
 			}
@@ -550,6 +565,8 @@ func networkCompose(rank int, devices []Device, job, clusterID, secret string, p
       - /var/lib/lzc-ai-agent/deepseek41-network:/legacy-deepseek-lock
       - /var/lib/lzc-ai-agent/deepseek-v4-network:/legacy-vision-lock
       - /etc/netplan:/netplan
+      - /etc/NetworkManager/conf.d:/nm-conf
+      - /etc/NetworkManager/system-connections:/nm-connections
       - /etc/sysctl.d:/sysctl
       - /etc/udev/rules.d:/udev
       - /proc/sys/net/ipv4/conf:/host-ipv4-conf

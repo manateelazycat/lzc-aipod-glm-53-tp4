@@ -1,13 +1,13 @@
 {
-  "lpk": "/home/andy/lzc-aipod-glm-53-tp4/dist/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.1.lpk",
+  "lpk": "/home/andy/lzc-aipod-glm-53-tp4/dist/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.2.lpk",
   "size": 270848,
-  "sha256": "1eb562b3005c831c71f8e3b791020d93dde7b1e07e5bb31f71246fad9c0ae5a7",
+  "sha256": "9f4c103d6e096c4709bfa8413d04ea4bb2ea1d976467c22f81d3c85e90707a3c",
   "huggingface": {
-    "revision": "5405926a4d0b4d116ca5cc91710a38bd0494ee11",
-    "url": "https://huggingface.co/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/5405926a4d0b4d116ca5cc91710a38bd0494ee11/lpk/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.1.lpk"
+    "revision": "11ef95a0ca889be9a5e249dc92efb70b1ad54d87",
+    "url": "https://huggingface.co/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/11ef95a0ca889be9a5e249dc92efb70b1ad54d87/lpk/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.2.lpk"
   },
   "modelscope": {
-    "revision": "578972b8934448b3796d2392c95aa7cbd2baf380",
-    "url": "https://modelscope.cn/models/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/578972b8934448b3796d2392c95aa7cbd2baf380/lpk/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.1.lpk"
+    "revision": "e1c2a656b97a61ba22724e0dc2efd2e524ba2e1d",
+    "url": "https://modelscope.cn/models/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/e1c2a656b97a61ba22724e0dc2efd2e524ba2e1d/lpk/cloud.lazycat.aipod.glm-53-exlr8-k4-tp4-0.1.2.lpk"
   }
 }

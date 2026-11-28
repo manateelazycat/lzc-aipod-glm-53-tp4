@@ -1,5 +1,5 @@
 package: cloud.lazycat.aipod.glm-53-exlr8-k4-tp4
-version: 0.1.1
+version: 0.1.2
 name: GLM 5.3 TP4
 description: 四台 T5000 光口 TMR 零拷贝 TP=4 分布式推理，GLM-5.3 744B MoE EXLR8 bit387 (K4/K3) 纯净路由精度，INT4 KV 与 DFlash2+MTP 投机解码，最高 442K 上下文
 author: AI Pod

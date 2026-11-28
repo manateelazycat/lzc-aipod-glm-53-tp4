@@ -1,6 +1,6 @@
 .PHONY: test lpk
 PYTHON ?= python3
-VERSION ?= 0.1.1
+VERSION ?= 0.1.2
 
 test:
 	go test ./cmd/... ./internal/...

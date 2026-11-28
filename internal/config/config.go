@@ -1,7 +1,7 @@
 package config
 
 const (
-	Version            = "0.1.1"
+	Version            = "0.1.2"
 	RuntimeVersion     = "0.1.0"
 	RuntimeImage       = "glm-53-exlr8-k4-tp4:runtime-0.1.0-arm64"
 	ModelVariant       = "exlr8-bit387-kv4-tmr-tp4-v1"

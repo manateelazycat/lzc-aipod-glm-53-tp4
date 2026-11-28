@@ -22,7 +22,7 @@ os.environ.setdefault("MODELSCOPE_UPLOAD_BLOB_CONNECT_TIMEOUT_SECONDS", "300")
 
 ROOT = Path("/home/andy/lzc-aipod-glm-53-tp4")
 REPO = "manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -248,7 +248,7 @@ def build_and_publish_controllers() -> None:
     src_tar = ROOT / f"dist/glm-53-exlr8-k4-tp4-source-{VERSION}.tar.gz"
     include_items = [
         "cmd", "internal", "lpk", "runtime", "scripts", "work/patches",
-        "Makefile", "go.mod", "go.sum", "lzc-manifest.yml", "lzc-build.yml",
+        "Makefile", "go.mod", "go.sum", "package.yml", "changelog.txt", "en_changelog.txt", "lzc-manifest.yml", "lzc-build.yml",
         "appstore.yml", "README.md", "LICENSE", "NOTICE",
     ]
     with tarfile.open(src_tar, "w:gz") as tf:

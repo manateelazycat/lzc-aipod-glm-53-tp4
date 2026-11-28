@@ -351,6 +351,7 @@ class Transaction:
             raise ValueError("Invalid 4-node cluster topology identity")
         self.lock = threading.RLock()
         self.peers = {}
+        self.hint_macs = []
         self.discovery_errors = {}
         self.plan = []
         self.verified = []
@@ -567,7 +568,11 @@ class Transaction:
                                 "port": self.config["port"],
                             })
                             frame_tail = source + struct.pack("!H", ETHERTYPE) + struct.pack("!H", len(payload)) + payload
-                            for dest in [bytes([255]) * 6, *arp_neighbor_macs(name)]:
+                            dests = [bytes([255]) * 6]
+                            for cand in [*arp_neighbor_macs(name), *list(getattr(self, "hint_macs", ()))]:
+                                if cand not in dests:
+                                    dests.append(cand)
+                            for dest in dests:
                                 if dest != source:
                                     sock.send(dest + frame_tail)
                             next_send = time.monotonic() + DISCOVERY_INTERVAL
@@ -663,6 +668,32 @@ class Transaction:
             requested += adjustment
         raise RuntimeError(f"光口 {name} MTU 自动修复未生效: 目标 {target}, 实际 {actual}")
 
+    def ensure_nm_optical_guard(self, links):
+        nm_conf = Path(self.config.get("nmConfDir", "/nm-conf"))
+        if nm_conf.is_dir():
+            guard = nm_conf / "95-lzc-mgbe-optical.conf"
+            body = (
+                "# Managed by LazyCat AI Pod optical fabric guard\n"
+                "[device-lzc-mgbe-optical]\n"
+                "match-device=interface-name:mgbe0_0;interface-name:mgbe1_0;interface-name:mgbe2_0;interface-name:mgbe3_0\n"
+                "managed=0\n\n"
+                "[connection-lzc-mgbe-optical]\n"
+                "match-device=interface-name:mgbe0_0;interface-name:mgbe1_0;interface-name:mgbe2_0;interface-name:mgbe3_0\n"
+                "ethernet.cloned-mac-address=preserve\n"
+            ).encode()
+            try:
+                if not guard.exists() or guard.read_bytes() != body:
+                    atomic_write(guard, body, 0o644)
+            except OSError:
+                pass
+        for name, link in links.items():
+            for cidr in list(link.get("addresses", [])):
+                try:
+                    if ipaddress.IPv4Interface(cidr).ip.is_link_local:
+                        self.kernel.address(name, cidr, False)
+                except (OSError, ValueError):
+                    pass
+
     def heal_links(self):
         """Automatically repair Problem 1 (NO-CARRIER BASE-R FEC mismatch, DOWN state,
         low MTU, and post-bounce lzc_mgbe_zc FRP/MAC staleness) without manual intervention."""
@@ -671,6 +702,7 @@ class Transaction:
         links = self.allowed()
         if len(links) != 4:
             raise RuntimeError("需要四个非管理口 Thor 光口用于 TP=4 通信")
+        self.ensure_nm_optical_guard(links)
 
         bounced = False
         for name, link in sorted(links.items()):
@@ -1027,7 +1059,8 @@ class Transaction:
             routes.update({c["peerIP"]: c for c in changes if c["kind"] in ("route", "replaceRoute")})
             routes = list(routes.values())
             metadata = base64.b64encode(json.dumps({"addresses": addresses, "routes": routes, "mtu": mtu}).encode()).decode()
-            text = marker + "# State: " + metadata + "\nnetwork:\n  version: 2\n  ethernets:\n    " + name + ":\n"
+            text = (marker + "# State: " + metadata + "\nnetwork:\n  version: 2\n  ethernets:\n    " + name + ":\n"
+                    + "      dhcp4: false\n      dhcp6: false\n      optional: true\n")
             if mtu is not None:
                 text += f"      mtu: {mtu}\n"
             if addresses:
@@ -1195,6 +1228,15 @@ class Transaction:
         with self.lock:
             act = value["action"]
             if act == "snapshot":
+                for raw_mac in (value.get("peerMacs") or []):
+                    cleaned = str(raw_mac).replace(":", "").strip()
+                    if len(cleaned) == 12:
+                        try:
+                            mb = bytes.fromhex(cleaned)
+                            if mb not in self.hint_macs:
+                                self.hint_macs.append(mb)
+                        except ValueError:
+                            pass
                 return self.snapshot()
             if act == "heal_links":
                 self.heal_links()
