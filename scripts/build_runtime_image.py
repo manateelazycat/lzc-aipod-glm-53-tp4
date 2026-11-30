@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path("/home/andy/lzc-aipod-glm-53-tp4")
 BUILD_HOST = "nvidia@192.168.1.124"
 REMOTE_CTX = "/home/nvidia/glm53_runtime_ctx"
-IMAGE_REF = "glm-53-exlr8-k4-tp4:runtime-0.1.0-arm64"
-ARCHIVE_NAME = "glm-53-exlr8-k4-tp4-runtime-0.1.0-arm64.tar.gz"
+IMAGE_REF = "glm-53-exlr8-k4-tp4:runtime-0.1.1-arm64"
+ARCHIVE_NAME = "glm-53-exlr8-k4-tp4-runtime-0.1.1-arm64.tar.gz"
 
 
 def ssh(cmd: str) -> str:

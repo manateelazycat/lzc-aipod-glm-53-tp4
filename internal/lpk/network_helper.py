@@ -673,13 +673,17 @@ class Transaction:
         if nm_conf.is_dir():
             guard = nm_conf / "95-lzc-mgbe-optical.conf"
             body = (
-                "# Managed by LazyCat AI Pod optical fabric guard\n"
-                "[device-lzc-mgbe-optical]\n"
-                "match-device=interface-name:mgbe0_0;interface-name:mgbe1_0;interface-name:mgbe2_0;interface-name:mgbe3_0\n"
-                "managed=0\n\n"
+                "# Managed by LazyCat AI Pod — prevent NetworkManager from auto-creating DHCP\n"
+                "# profiles, spoofing MAC addresses (unsupported by Tegra264 nvethernet), or\n"
+                "# dropping static optical IPv4 addresses on transient carrier flaps.\n"
+                "[main]\n"
+                "no-auto-default=mgbe0_0,mgbe1_0,mgbe2_0,mgbe3_0\n\n"
                 "[connection-lzc-mgbe-optical]\n"
                 "match-device=interface-name:mgbe0_0;interface-name:mgbe1_0;interface-name:mgbe2_0;interface-name:mgbe3_0\n"
-                "ethernet.cloned-mac-address=preserve\n"
+                "ethernet.cloned-mac-address=preserve\n\n"
+                "[device-lzc-mgbe-optical]\n"
+                "match-device=interface-name:mgbe0_0;interface-name:mgbe1_0;interface-name:mgbe2_0;interface-name:mgbe3_0\n"
+                "ignore-carrier=1\n"
             ).encode()
             try:
                 if not guard.exists() or guard.read_bytes() != body:

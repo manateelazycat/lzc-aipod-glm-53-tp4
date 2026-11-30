@@ -1,23 +1,23 @@
 {
-  "name": "glm-53-exlr8-k4-tp4-runtime-0.1.0-arm64.tar.gz",
+  "name": "glm-53-exlr8-k4-tp4-runtime-0.1.1-arm64.tar.gz",
   "source": "archive",
-  "image": "glm-53-exlr8-k4-tp4:runtime-0.1.0-arm64",
-  "imageId": "sha256:04e2a841086367da37223062026b627e0db253827bc3126fc9fe0b8c186afaee",
-  "runtimeImageSha256": "04e2a841086367da37223062026b627e0db253827bc3126fc9fe0b8c186afaee",
-  "url": "https://modelscope.cn/models/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/6c68bdee20823d5e9d5765b610fcbfa39827d732/runtime/glm-53-exlr8-k4-tp4-runtime-0.1.0-arm64.tar.gz",
-  "size": 603103782,
-  "unpackedSize": 604722844,
-  "sha256": "209ce8e77d300c002f0d63ea43aaa7e865d475aace7b891c69fe95c08a43d69e",
+  "image": "glm-53-exlr8-k4-tp4:runtime-0.1.1-arm64",
+  "imageId": "sha256:7391bc59968757e518a68faa6a29a66f30a8333988f087e192f1217dbec2b0ff",
+  "runtimeImageSha256": "7391bc59968757e518a68faa6a29a66f30a8333988f087e192f1217dbec2b0ff",
+  "url": "https://modelscope.cn/models/manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4/resolve/a830c6a2948a1a1ce7f7dc8fd3bb5a4b5849c1f4/runtime/glm-53-exlr8-k4-tp4-runtime-0.1.1-arm64.tar.gz",
+  "size": 580711761,
+  "unpackedSize": 582188484,
+  "sha256": "5b95fc3a39b0d1fc31d2db92d0806378d8453b837e61b9e76a86e89b74a6e0b8",
   "sources": {
     "huggingface": {
       "repository": "manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4",
-      "revision": "9838f4986d3792148910093703b3864e5d8d0443",
-      "path": "runtime/glm-53-exlr8-k4-tp4-runtime-0.1.0-arm64.tar.gz"
+      "revision": "5fe4a65bad79e5047e6fcdd78c63cdddd0b62141",
+      "path": "runtime/glm-53-exlr8-k4-tp4-runtime-0.1.1-arm64.tar.gz"
     },
     "modelscope": {
       "repository": "manateelazycat/GLM-5.3-EXLR8-K4-Thor-TP4",
-      "revision": "6c68bdee20823d5e9d5765b610fcbfa39827d732",
-      "path": "runtime/glm-53-exlr8-k4-tp4-runtime-0.1.0-arm64.tar.gz"
+      "revision": "a830c6a2948a1a1ce7f7dc8fd3bb5a4b5849c1f4",
+      "path": "runtime/glm-53-exlr8-k4-tp4-runtime-0.1.1-arm64.tar.gz"
     }
   }
 }

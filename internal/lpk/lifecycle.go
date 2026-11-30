@@ -70,6 +70,7 @@ func (s *Server) checkAdmission(w http.ResponseWriter, r *http.Request, devices 
 		writeError(w, http.StatusBadRequest, err)
 		return false
 	}
+	autoStart := effectiveAutoStartValue(request.AutoStart)
 	protected := map[string]bool{}
 	requiresStop, insufficient := false, false
 	reasons := []string{}
@@ -78,18 +79,21 @@ func (s *Server) checkAdmission(w http.ResponseWriter, r *http.Request, devices 
 	shortages := []deviceDiskShortage{}
 	unknownDisk := []string{}
 	for rank, device := range devices {
+		var ids []string
+		if autoStart {
 		status, err := s.fetchProcessStatus(r.Context(), device.SerialNumber, uid)
 		if err != nil {
 			writeError(w, http.StatusBadGateway, err)
 			return false
 		}
-		ids := conflictingProcessIDs(status)
+		ids = conflictingProcessIDs(status)
 		requiresStop = requiresStop || len(ids) > 0
 		if len(ids) > 0 {
 			reasons = append(reasons, device.NameOrSerial()+"：检测到正在运行的模型服务")
 		}
 		for _, id := range protectedProcessIDs(status) {
 			protected[id] = true
+		}
 		}
 		resources, err := s.fetchDeviceResources(r.Context(), device.SerialNumber, uid)
 		if err != nil {
@@ -109,6 +113,11 @@ func (s *Server) checkAdmission(w http.ResponseWriter, r *http.Request, devices 
 				unknownDisk = append(unknownDisk, device.SerialNumber)
 			}
 		}
+		if !autoStart {
+			if resources.MemoryTotalBytes > 0 && resources.MemoryTotalBytes < dsvMinimumMemoryBytes {
+				unrecoverableMemory = append(unrecoverableMemory, fmt.Sprintf("%s：算力舱总内存 %.1f GiB，低于所需 %.0f GiB", device.NameOrSerial(), float64(resources.MemoryTotalBytes)/(1<<30), float64(dsvMinimumMemoryBytes)/(1<<30)))
+			}
+		} else {
 		if resources.MemoryAvailableBytes < dsvMinimumMemoryBytes && len(ids) == 0 {
 			if request.localRestart {
 				deadline := time.Now().Add(20 * time.Second)
@@ -153,6 +162,7 @@ func (s *Server) checkAdmission(w http.ResponseWriter, r *http.Request, devices 
 			if len(ids) == 0 {
 				unrecoverableMemory = append(unrecoverableMemory, reason+"；未检测到可停止的模型服务，请检查设备代理版本及其他内存占用")
 			}
+		}
 		}
 	}
 	if len(unrecoverableMemory) > 0 {
@@ -501,6 +511,11 @@ func (s *Server) resumeDeployment(w http.ResponseWriter, r *http.Request, id, ui
 	}
 	request.Benchmark = saved.Benchmark
 	request.localRestart = restart
+	if restart {
+		request.AutoStart = boolPtr(true)
+	} else if request.AutoStart == nil {
+		request.AutoStart = saved.AutoStart
+	}
 	request.previousDiskFailure = saved.DiskSpaceFailure || isDiskSpaceFailure(saved.Error)
 	if restart {
 		for rank, device := range devices {

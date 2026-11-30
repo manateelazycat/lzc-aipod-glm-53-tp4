@@ -163,6 +163,7 @@ type DeploymentRecord struct {
 	Files                []ArtifactFileProgress `json:"files,omitempty"`
 	APIURL               string                 `json:"apiUrl,omitempty"`
 	Accessible           bool                   `json:"accessible"`
+	AutoStart           *bool                  `json:"autoStart,omitempty"`
 	Error                string                 `json:"error,omitempty"`
 	PiAgentConfigPath    string                 `json:"piAgentConfigPath,omitempty"`
 	PiAgentConfigReady   bool                   `json:"piAgentConfigReady,omitempty"`
@@ -190,6 +191,7 @@ type deployRequest struct {
 	MaxNumSeqs          int            `json:"maxNumSeqs"`
 	MaxModelLen         int            `json:"maxModelLen"`
 	StopExisting        bool           `json:"stopExisting"`
+	AutoStart           *bool    `json:"autoStart,omitempty"`
 	StopProtected       bool           `json:"stopProtected"`
 	ProtectedProcessIDs []string       `json:"protectedProcessIds"`
 	Parameters          map[string]any `json:"parameters"`
@@ -348,7 +350,7 @@ func (s *Server) descriptor(w http.ResponseWriter, _ *http.Request) {
 			"runtimeCache":             true,
 			"dynamicRuntimeCache":      true,
 			"imagePreflight":           true,
-			"restartStopped":           true,
+			"restartStopped":           true, "deployWithoutStart": true,
 			"retryDeployment":          true,
 			"deleteArtifacts":          true,
 			"modelResources":           true,
@@ -936,6 +938,11 @@ func (s *Server) requirements(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("serialNumber is required"))
 		return
 	}
+	autoStart, autoStartErr := parseAutoStartQueryParam(r)
+	if autoStartErr != nil {
+		writeError(w, http.StatusBadRequest, autoStartErr)
+		return
+	}
 	contextLength, contextErr := requestedContextLength(r)
 	if contextErr != nil {
 		writeError(w, http.StatusBadRequest, contextErr)
@@ -948,9 +955,15 @@ func (s *Server) requirements(w http.ResponseWriter, r *http.Request) {
 	}
 	requiresStop, reasons := processRequiresStop(status)
 	protected := protectedProcessIDs(status)
+	if !autoStart {
+		requiresStop = false
+		reasons = nil
+		protected = nil
+	}
 	response := map[string]any{
 		"requiresStop":   requiresStop,
 		"online":         true,
+		"autoStart": autoStart,
 		"reasons":        reasons,
 		"maxConcurrency": config.MaxConcurrency,
 		"contextLength":  contextLength,
@@ -968,7 +981,15 @@ func (s *Server) requirements(w http.ResponseWriter, r *http.Request) {
 		} else if shortage != nil {
 			addDiskConfirmation(response, []deviceDiskShortage{*shortage}, nil)
 		}
-		if resources.MemoryAvailableBytes < dsvMinimumMemoryBytes {
+		if !autoStart {
+			if resources.MemoryTotalBytes > 0 && resources.MemoryTotalBytes < dsvMinimumMemoryBytes {
+				response["blocked"] = true
+				response["memoryInsufficient"] = true
+				response["insufficientMemory"] = true
+				response["requiredMemoryBytes"] = dsvMinimumMemoryBytes
+				response["resourceError"] = fmt.Sprintf("算力舱总内存不足：至少需要 %.0f GiB，当前 %.1f GiB", float64(dsvMinimumMemoryBytes)/(1<<30), float64(resources.MemoryTotalBytes)/(1<<30))
+			}
+		} else if resources.MemoryAvailableBytes < dsvMinimumMemoryBytes {
 			if requiresStop {
 				response["requiresConfirmation"] = true
 				response["reasons"] = append(reasons, "可用统一内存不足，确认后停止现有模型释放内存并自动继续部署")
@@ -1301,7 +1322,7 @@ func resetDeploymentRecord(record *DeploymentRecord, devices []Device, settings 
 		Progress:            0,
 		Accessible:          accessible,
 		Logs:                []DeploymentLog{{Timestamp: now, Message: "等待部署"}},
-		StopExisting:        req.StopExisting,
+		AutoStart: boolPtr(effectiveAutoStartValue(req.AutoStart)), StopExisting:        req.StopExisting,
 		StopProtected:       req.StopProtected,
 		ProtectedProcessIDs: append([]string(nil), req.ProtectedProcessIDs...),
 		UserID:              userID,
@@ -2078,6 +2099,21 @@ func (s *Server) runDeploymentContext(id string, ctx context.Context, cancel con
 
 	// Step 2 (§7.1 & §7.2): Acquire 4-node switch lock and stop authorized conflicting
 	// services across all 4 nodes (also releasing any /dev/mgbe_zc holders!).
+	if !effectiveAutoStartValue(recordValue.AutoStart) {
+		apiURL := fmt.Sprintf("http://%s:%d/v1", devices[0].IP, glmAPIPort)
+		s.updateRecord(id, func(record *DeploymentRecord) {
+			now := time.Now().UTC()
+			record.Status, record.Stage, record.Message = "stopped", "stopped", "模型已下载部署完成（未启动）"
+			record.Progress, record.PhaseProgress = 100, 100
+			record.CurrentBytes, record.TotalBytes, record.SpeedBytesPerSecond, record.ETASeconds = 0, 0, 0, 0
+			record.Estimated = false
+			record.APIURL, record.Accessible, record.Error = apiURL, false, ""
+			record.FinishedAt = now
+			record.ElapsedSeconds = now.Sub(record.StartedAt).Seconds()
+			record.Logs = append(record.Logs, DeploymentLog{Timestamp: now, Message: "多机模型权重与运行环境已就绪，保持已停止状态"})
+		})
+		return
+	}
 	releaseSwitch, err := s.acquireDeviceSwitch(ctx, devices)
 	if err != nil {
 		s.finishRecord(id, "failed", "failed", "部署已中断", err.Error(), "")
